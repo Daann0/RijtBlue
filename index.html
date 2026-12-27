@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0000aa">
+<title>Windows — RijtBlue</title>
+<style>
+:root{--blue:#0000aa;--cell:clamp(9px,min(1.25vw,2svh),24px);background:var(--blue);color:white}
+*{box-sizing:border-box}
+body{margin:0;font:var(--cell)/2 "Courier New",monospace;word-spacing:calc(1em - 1ch)}
+main{display:grid;min-height:100svh;place-items:center;padding:3em 4vw}
+section{width:min(70em,92vw);outline:none}
+h1,p,button,a{font:inherit;word-spacing:inherit;margin:0;padding:0;border:0;color:inherit;background:none;text-decoration:none}
+h1{display:table;margin:0 auto;background:#aaa;color:var(--blue);padding:0 1em}
+p,nav,.prompt{margin-top:2em}
+button,a{cursor:pointer;display:block;text-align:left}
+.prompt{margin-inline:auto;text-align:center}
+.prompt:after{content:"";display:inline-block;width:1em;height:.25em;margin-left:1em;vertical-align:bottom;background:white;animation:blink 1.05s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.prompt:after{animation:none}}
+.word{display:inline-block;height:2em;position:relative;vertical-align:top;color:transparent}
+.word:before{content:"";position:absolute;inset:0;background:var(--pixels) center/100% 100% no-repeat;image-rendering:pixelated;filter:invert(1)}
+h1 .word:before,nav :is(a,button):is(:hover,:focus-visible) .word:before{filter:invert(8%) sepia(100%) saturate(7500%) hue-rotate(245deg) brightness(68%)}
+nav :is(a,button):is(:hover,:focus-visible){background:#aaa;color:var(--blue)}
+:focus-visible{outline:2px dotted white;outline-offset:4px}
+#stop{width:100%;overflow-wrap:anywhere}
+main:has(#stop:not([hidden])){align-items:start;padding:1em}
+#stop .prompt{margin-left:0}
+main:has(#fault:not([hidden])){cursor:pointer}
+@media(min-width:760px) and (min-height:550px){#fault{transform:translateY(3em)}}
+@media(max-width:759px){:root{--cell:clamp(9px,2.4vw,11px)}main{padding:3em 6vw}section{width:88vw}p,nav,.prompt{margin-top:2.5em}}
+@media(forced-colors:active){.word{color:CanvasText}.word:before{display:none}}
+</style>
+</head>
+<body>
+<main>
+<section id="fault" tabindex="-1" aria-labelledby="title">
+<h1 id="title" data-dos>Windows</h1>
+<p data-dos>An error has occurred. To continue:</p>
+<p data-dos>Press Enter to resume the current session, or</p>
+<p data-dos>Press ESC to display technical information. Any unsaved work will be recovered from the last available memory dump.</p>
+<p data-dos>Error: 0E : 016F : 4441414E</p>
+<button class="prompt" data-dos>Press any key to continue</button>
+</section>
+<section id="stop" tabindex="-1" hidden aria-label="Technical information">
+<div data-dos>*** STOP: 0x0000000E (0x4441414E,0x00000000,0x00000000,0x00000000)</div>
+<div data-dos>*** RIJT.SYS - Address BFF9B3D4 base at BFF90000</div>
+<p data-dos>KMODE_EXCEPTION_NOT_HANDLED</p>
+<p data-dos>Beginning dump of physical memory</p>
+<div data-dos>Physical memory dump complete.</div>
+<p data-dos>Contact your system administrator for further assistance.</p>
+<button class="prompt" data-dos>Press any key to continue</button>
+</section>
+<section id="files" tabindex="-1" hidden aria-labelledby="recovered">
+<h1 id="recovered" data-dos>Windows</h1>
+<p data-dos>Session recovered.</p>
+<p data-dos>Daan van der Rijt</p>
+<div data-dos>3D artist and media design student from the Netherlands.</div>
+<nav aria-label="Recovered files">
+<a data-dos href="https://rijt.net/">[1] HOME.HTM - Homepage</a>
+<a data-dos href="https://rijt.net/cv/">[2] CV.HTM - Curriculum vitae</a>
+<a data-dos href="https://github.com/Daann0">[3] GITHUB.URL - Repositories</a>
+</nav>
+<button class="prompt" data-dos>Press ESC to restart</button>
+</section>
+</main>
+<script>
+const [fault,stopInfo,files] = document.querySelectorAll('section');
+let current = fault;
+function show(screen) {
+  current.hidden = true;
+  current = screen;
+  current.hidden = false;
+  current.focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+document.querySelector('main').addEventListener('click', event => {
+  if (current === fault || current === stopInfo) show(files);
+  else if (event.target.closest('button')) show(fault);
+});
+document.addEventListener('keydown', event => {
+  if (event.ctrlKey || event.altKey || event.metaKey || event.repeat || event.isComposing) return;
+  const k = event.key;
+  if (k === 'Escape') {
+    show(current === fault ? stopInfo : fault);
+  } else if (current === files) {
+    if (/^[123]$/.test(k)) files.querySelectorAll('a')[Number(k)-1].click();
+  } else if (k.length === 1 || k === 'Enter' || k.startsWith('Arrow')) {
+    event.preventDefault();
+    show(files);
+  }
+});
+// Eight-pixel cells, with the baseline on row 12.
+const glyphs = {
+ A:'10386cc6c6fec6c6c6c6',B:'fc6666667c66666666fc',C:'3c66c2c0c0c0c0c2663c',D:'f86c6666666666666cf8',
+ E:'fe6662607868606266fe',F:'fe6662607868606060f0',G:'3c66c2c0c0dec6c6663a',H:'c6c6c6c6fec6c6c6c6c6',
+ I:'7e18181818181818187e',J:'1e0c0c0c0c0ccccccc78',K:'e6666c7870786c6666e6',L:'f06060606060606266fe',
+ M:'c6eefefed6c6c6c6c6c6',N:'c6e6f6f6decec6c6c6c6',O:'7cc6c6c6c6c6c6c6c67c',P:'fc6666667c60606060f0',
+ Q:'7cc6c6c6c6c6c6d6de7c060e',R:'fc6666667c6c666666e6',S:'7cc6c660380cc6c6c67c',T:'7e7e5a1818181818183c',
+ U:'c6c6c6c6c6c6c6c6c67c',V:'c6c6c6c6c6c6c66c3810',W:'c6c6c6c6c6d6d6feee44',X:'c6c66c383838386cc6c6',
+ Y:'666666663c181818183c',Z:'fec6860c183060c2c6fe',
+ a:'000000780c7ccccc76',b:'e060607c66666666dc',c:'0000007cc6c0c0c67c',d:'1c0c0c7ccccccccc76',
+ e:'0000007cc6fec0c67c',f:'386c6460f0606060f0',g:'00000076cccccccc7c0ccc78',h:'e060606c76666666e6',
+ i:'18180038181818183c',j:'0606000e060606060666663c',k:'e06060666c78786ce6',l:'38181818181818183c',
+ m:'000000ecfed6d6d6c6',n:'000000dc6666666666',o:'0000007cc6c6c6c67c',p:'000000dc666666667c6060f0',
+ q:'00000076cccccccc7c0c0c1e',r:'000000dc76666060f0',s:'0000007cc6701cc67c',t:'003030fc303030361c',
+ u:'000000cccccccccc76',v:'000000666666663c18',w:'000000c6c6d6d6fe6c',x:'000000c66c38386cc6',
+ y:'00000066666666663e06663c',z:'000000fe8c183062fe',
+ 0:'7cc6c6cedef6e6c6c67c',1:'1838781818181818187e',2:'7cc6c6060c183060c6fe',3:'7cc606063c060606c67c',
+ 4:'0c1c3c6cccfe0c0c0c1e',5:'fec0c0c0fc060606c67c',6:'3860c0c0fcc6c6c6c67c',7:'fec606060c1830303030',
+ 8:'7cc6c6c67cc6c6c6c67c',9:'7cc6c6c67e0606060c78',
+ '.':'00000000000000001818',',':'0000000000000000181830',':':'000018180000001818',
+ '-':'00000000fe','_':'0000000000000000000000ff','/':'0206060c183060c0c0',
+ '[':'3c30303030303030303c',']':'3c0c0c0c0c0c0c0c0c3c','*':'0000663cff3c66',
+ '(':'0c18303030303030180c',')':'30180c0c0c0c0c0c1830',"'":'181830'
+};
+const cache = new Map();
+function bitmap(word) {
+  if (cache.has(word)) return cache.get(word);
+  const c = document.createElement('canvas');
+  c.width = word.length * 8;
+  c.height = 16;
+  const ctx = c.getContext('2d');
+  for (const [i,letter] of [...word].entries()) {
+    if (!glyphs[letter]) return;
+    const rows = glyphs[letter].match(/../g);
+    rows.forEach((row,y) => {
+      for (let x=0;x<8;x++) {
+        if (parseInt(row,16) & (128 >> x)) ctx.fillRect(i*8+x,y+(/[a-z]/.test(letter)?3:2),1,1);
+      }
+    });
+  }
+  cache.set(word,c.toDataURL());
+  return cache.get(word);
+}
+for (const el of document.querySelectorAll('[data-dos]')) {
+  const words = el.textContent.trim().split(/\s+/);
+  el.replaceChildren();
+  words.forEach((word,i) => {
+    if (i) el.append(' ');
+    const span = document.createElement('span');
+    span.textContent = word;
+    const url = bitmap(word);
+    if (url) {
+      span.className = 'word';
+      span.style.width = word.length + 'em';
+      span.style.setProperty('--pixels','url('+url+')');
+    }
+    el.append(span);
+  });
+}
+</script>
+</body>
+</html>
