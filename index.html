@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0000aa">
-<title>Windows — RijtBlue</title>
+<title>Rijt</title>
 <style>
 :root{--blue:#0000aa;--cell:clamp(9px,min(1.25vw,2svh),24px);background:var(--blue);color:white}
 *{box-sizing:border-box}
@@ -13,30 +13,30 @@ main{display:grid;min-height:100svh;place-items:center;padding:3em 4vw}
 section{width:min(70em,92vw);outline:none}
 h1,p,button,a{font:inherit;word-spacing:inherit;margin:0;padding:0;border:0;color:inherit;background:none;text-decoration:none}
 h1{display:table;margin:0 auto;background:#aaa;color:var(--blue);padding:0 1em}
-p,nav,.prompt{margin-top:2em}
+p,.prompt{margin-top:2em}
 button,a{cursor:pointer;display:block;text-align:left}
 .prompt{margin-inline:auto;text-align:center}
-.prompt:after{content:"";display:inline-block;width:1em;height:.25em;margin-left:1em;vertical-align:bottom;background:white;animation:blink 1.05s steps(1) infinite}
+.prompt:after{content:"";display:inline-block;width:1em;height:.25em;margin-left:1em;vertical-align:bottom;background:white;animation:blink 0.94s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.prompt:after{animation:none}}
 .word{display:inline-block;height:2em;position:relative;vertical-align:top;color:transparent}
 .word:before{content:"";position:absolute;inset:0;background:var(--pixels) center/100% 100% no-repeat;image-rendering:pixelated;filter:invert(1)}
-h1 .word:before,nav :is(a,button):is(:hover,:focus-visible) .word:before{filter:invert(8%) sepia(100%) saturate(7500%) hue-rotate(245deg) brightness(68%)}
-nav :is(a,button):is(:hover,:focus-visible){background:#aaa;color:var(--blue)}
+h1 .word:before{filter:invert(8%) sepia(100%) saturate(7500%) hue-rotate(245deg) brightness(68%)}
+
 :focus-visible{outline:2px dotted white;outline-offset:4px}
 #stop{width:100%;overflow-wrap:anywhere}
 main:has(#stop:not([hidden])){align-items:start;padding:1em}
 #stop .prompt{margin-left:0}
-main:has(#fault:not([hidden])){cursor:pointer}
+main{cursor:pointer}
 @media(min-width:760px) and (min-height:550px){#fault{transform:translateY(3em)}}
-@media(max-width:759px){:root{--cell:clamp(9px,2.4vw,11px)}main{padding:3em 6vw}section{width:88vw}p,nav,.prompt{margin-top:2.5em}}
+@media(max-width:759px){:root{--cell:clamp(9px,2.4vw,11px)}main{padding:3em 6vw}section{width:88vw}p,.prompt{margin-top:2.5em}}
 @media(forced-colors:active){.word{color:CanvasText}.word:before{display:none}}
 </style>
 </head>
 <body>
 <main>
 <section id="fault" tabindex="-1" aria-labelledby="title">
-<h1 id="title" data-dos>Windows</h1>
+<h1 id="title" data-dos>Rijt</h1>
 <p data-dos>An error has occurred. To continue:</p>
 <p data-dos>Press Enter to resume the current session, or</p>
 <p data-dos>Press ESC to display technical information. Any unsaved work will be recovered from the last available memory dump.</p>
@@ -52,43 +52,21 @@ main:has(#fault:not([hidden])){cursor:pointer}
 <p data-dos>Contact your system administrator for further assistance.</p>
 <button class="prompt" data-dos>Press any key to continue</button>
 </section>
-<section id="files" tabindex="-1" hidden aria-labelledby="recovered">
-<h1 id="recovered" data-dos>Windows</h1>
-<p data-dos>Session recovered.</p>
-<p data-dos>Daan van der Rijt</p>
-<div data-dos>3D artist and media design student from the Netherlands.</div>
-<nav aria-label="Recovered files">
-<a data-dos href="https://rijt.net/">[1] HOME.HTM - Homepage</a>
-<a data-dos href="https://rijt.net/cv/">[2] CV.HTM - Curriculum vitae</a>
-<a data-dos href="https://github.com/Daann0">[3] GITHUB.URL - Repositories</a>
-</nav>
-<button class="prompt" data-dos>Press ESC to restart</button>
-</section>
 </main>
 <script>
-const [fault,stopInfo,files] = document.querySelectorAll('section');
-let current = fault;
-function show(screen) {
-  current.hidden = true;
-  current = screen;
-  current.hidden = false;
-  current.focus({preventScroll:true});
-  window.scrollTo(0,0);
-}
-document.querySelector('main').addEventListener('click', event => {
-  if (current === fault || current === stopInfo) show(files);
-  else if (event.target.closest('button')) show(fault);
-});
+const [fault,stopInfo] = document.querySelectorAll('section');
+function enterGallery(){ location.assign('art.html'); }
+document.querySelector('main').addEventListener('click', enterGallery);
 document.addEventListener('keydown', event => {
   if (event.ctrlKey || event.altKey || event.metaKey || event.repeat || event.isComposing) return;
   const k = event.key;
   if (k === 'Escape') {
-    show(current === fault ? stopInfo : fault);
-  } else if (current === files) {
-    if (/^[123]$/.test(k)) files.querySelectorAll('a')[Number(k)-1].click();
+    fault.hidden = !fault.hidden;
+    stopInfo.hidden = !fault.hidden;
+    (fault.hidden ? stopInfo : fault).focus();
   } else if (k.length === 1 || k === 'Enter' || k.startsWith('Arrow')) {
     event.preventDefault();
-    show(files);
+    enterGallery();
   }
 });
 // Eight-pixel cells, with the baseline on row 12.

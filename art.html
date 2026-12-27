@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D Art - Rijt</title>
+<style>
+*{box-sizing:border-box}
+:root{--gray:#c0c0c0;--blue:#000080;--raised:inset 1px 1px white,inset -1px -1px #111,inset 2px 2px #dfdfdf,inset -2px -2px #808080;--in:inset 1px 1px #808080,inset -1px -1px white,inset 2px 2px #111,inset -2px -2px #ddd}
+body{margin:0;color:black;background:#008080;font:15px Arial,sans-serif}
+button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+button{border:none;background:none;padding:0}
+[hidden]{display:none!important}
+:focus-visible{outline:2px dotted currentColor;outline-offset:-4px}
+svg{display:block;width:20px;height:20px;flex:none;shape-rendering:crispEdges}
+.row,.btn{display:flex;align-items:center;gap:6px}
+.btn,main,#menu{background:var(--gray);box-shadow:var(--raised);padding:4px}
+.btn{justify-content:center;min-height:30px;padding:5px 10px}
+.btn:active,.down{box-shadow:var(--in);background:#dedede}
+aside{position:fixed;left:8px;top:17px;width:86px;text-align:center;color:white}
+aside>*{display:grid;justify-items:center;gap:6px;font-size:14px;width:100%;margin-bottom:26px;text-shadow:1px 1px #222}
+aside svg{width:42px;height:42px}
+aside>*:focus{background:var(--blue)}
+.desktop{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;min-height:calc(100svh - 42px);padding:30px 5vw 30px max(106px,5vw)}
+main{width:min(100%,1080px);min-width:0;padding:5px}
+header{background:var(--blue);color:white;padding:4px 4px 4px 7px;font-weight:bold}
+header .btn{min-height:0;height:22px;width:24px;padding:0;color:black;font:bold 20px/1 Arial}
+header .btn+button{margin-left:-5px}
+#caption{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#max:before{content:'';width:11px;height:9px;border:2px solid black;border-top:4px solid}
+#min:before{content:'';width:10px;height:3px;background:black;margin-top:8px}
+.toolbar{padding:5px 3px;box-shadow:inset 0 -1px white,inset 0 -2px #858585}
+.toolbar button{padding:6px 10px;display:flex;align-items:center;gap:6px}
+.toolbar button:hover{box-shadow:var(--raised)}
+.toolbar .sep{border-left:1px solid #888;border-right:1px solid white;height:24px}
+.address{padding:6px 4px}
+#path{flex:1;background:white;box-shadow:var(--in);padding:5px 7px;font:14px "Courier New",monospace;overflow-wrap:anywhere}
+.panel{box-shadow:var(--in);background:white;padding:clamp(16px,2.4vw,36px);margin:0 2px}
+h1{font-size:clamp(22px,2.3vw,34px);letter-spacing:-1px;margin:0}
+.intro{gap:12px;padding-bottom:15px;border-bottom:1px solid #999;margin-bottom:24px}
+.intro svg{width:42px;height:42px}
+.intro span{margin-left:auto;font-size:16px}
+#items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding-bottom:12px}
+.file{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:9px;min-width:0}
+.file img{width:100%;display:block;aspect-ratio:4/3;border:1px solid #666}
+.file span{padding:4px 6px}
+.file:hover span,.file:focus span{background:var(--blue);color:white}
+.file:hover img{outline:2px solid var(--blue);outline-offset:1px}
+#items.list{display:flex;flex-direction:column;gap:12px}
+.list .file{display:flex;gap:14px}
+.list img{width:90px}
+#detail{display:grid;grid-template-columns:minmax(0,1fr) 26%;align-items:center;gap:24px}
+#photo{display:block;width:100%;max-height:calc(100svh - 270px);object-fit:contain}
+#notes{line-height:1.45}
+#notes small{display:block;font:14px monospace;margin-bottom:10px;color:#444}
+#notes p{margin:12px 0 24px}
+#notes .btn{width:100%}
+#notes .row{margin-bottom:8px}
+.status{margin-top:5px;gap:3px;font-size:14px}
+.status>* ,time{box-shadow:inset 1px 1px gray,inset -1px -1px white;padding:5px 8px}
+.status :first-child{flex:1}
+.cursor{display:inline-block;width:9px;height:2px;background:black;margin-left:4px;animation:blink .94s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.cursor{animation:none}}
+footer{position:fixed;bottom:0;left:0;right:0;height:42px;padding:5px;background:var(--gray);border-top:2px outset white}
+footer button{font-weight:bold}
+#task{width:min(200px,44vw);justify-content:flex-start}
+time{margin-left:auto;white-space:nowrap;font-size:14px}
+#menu{position:fixed;bottom:41px;left:4px;width:190px}
+#menu>*{display:flex;width:100%;gap:12px;align-items:center;padding:12px;text-align:left}
+#menu>*:hover{background:var(--blue);color:white}
+main.full{position:fixed;inset:0 0 42px;width:100%;overflow:auto;display:flex;flex-direction:column}
+.full .panel{flex:1}
+@media(max-width:800px){
+.desktop{padding:12px 7px 54px;display:block}
+aside{position:static;display:flex;width:auto;padding:12px 0 0}
+aside>*{margin-bottom:0}
+aside svg{height:30px;width:30px}
+#detail,#items{grid-template-columns:1fr}
+#items{gap:24px}
+#photo{max-height:none}
+.intro span{font-size:14px}
+.toolbar{gap:2px;font-size:14px}
+.toolbar button{padding:6px}
+.toolbar svg{width:16px}
+#path{font-size:12px}
+.status{font-size:12px}
+}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<symbol id="folder" viewBox="0 0 24 24"><path stroke="#111" fill="#c88c19" d="M1 20V4h9l2 2h10v14Z"/><path fill="#fff69a" stroke="#111" d="M1 20l2-11h20l-2 11Z"/><path fill="#f3ce50" d="M2 19l2-8h18l-2 8Z"/><path stroke="white" d="M4 10h18M2 5h8"/></symbol>
+<symbol id="pc" viewBox="0 0 24 24"><path stroke="#111" fill="#bbb" d="M2 1h20v16H2ZM8 17h8v3H8ZM4 20h16v3H4Z"/><path fill="#0000ab" stroke="#444" d="M4 3h16v11H4Z"/><path stroke="white" d="M7 6h9M6 8h7M6 10h10M3 2h18"/><path stroke="lime" d="M17 15h2"/></symbol>
+<symbol id="grid" viewBox="0 0 16 16"><path fill="#fff" stroke="#111" d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/><path fill="#00a" d="M2 2h4v3H2zM10 2h4v3h-4zM2 10h4v3H2zM10 10h4v3h-4z"/></symbol>
+<symbol id="lines" viewBox="0 0 16 16"><path stroke="#000080" stroke-width="2" d="M0 3h3m-3 5h3m-3 5h3"/><path stroke="black" d="M5 3h11M5 8h11M5 13h11"/></symbol>
+<symbol id="flag" viewBox="0 0 16 16"><path fill="#ed2411" d="M1 2l6-1v6H1Z"/><path fill="#008000" d="M8 1l7 1v5H8Z"/><path fill="#00a" d="M1 8h6v7l-6-1Z"/><path fill="#ff0" d="M8 8h7v6l-7 1Z"/></symbol>
+</svg>
+<aside><button id="folderIcon"><svg><use href="#folder"/></svg>3D Art</button><a href="./"><svg><use href="#pc"/></svg>Rijt.exe</a></aside>
+<div class="desktop">
+<main>
+<header class="row"><svg><use href="#folder"/></svg><span id="caption">3D Art</span>
+<button class="btn" id="min" aria-label="Minimize"></button><button class="btn" id="max" aria-label="Maximize"></button><a class="btn" href="./" aria-label="Return to blue screen">×</a></header>
+<div class="row toolbar">
+<button id="home"><svg><use href="#folder"/></svg>3D Art</button><i class="sep"></i>
+<button id="thumbs"><svg><use href="#grid"/></svg>Thumbnails</button>
+<button id="list"><svg><use href="#lines"/></svg>List</button></div>
+<div class="row address">Address <div id="path" class="row"><svg><use href="#folder"/></svg><span></span></div></div>
+<div class="panel">
+<section id="gallery">
+<div class="row intro"><svg><use href="#folder"/></svg><h1>3D Art</h1><span>Daan van der Rijt</span></div>
+<div id="items"></div>
+</section>
+<section id="detail" hidden>
+<img id="photo" alt="">
+<div id="notes"><small></small><h1 tabindex="-1"></h1><p></p>
+<div class="row"><button class="btn" id="prev">◀ Prev</button><button class="btn" id="next">Next ▶</button></div>
+<button class="btn" id="back">Back to 3D Art</button></div>
+</section>
+</div>
+<div class="row status"><span id="count" aria-live="polite"></span><span>Sample projects<i class="cursor"></i></span></div>
+</main>
+</div>
+<div id="menu" hidden><button id="open"><svg><use href="#folder"/></svg>3D Art</button><a href="./"><svg><use href="#pc"/></svg>Restart Rijt</a></div>
+<footer class="row"><button class="btn" id="start" aria-expanded="false"><svg><use href="#flag"/></svg>Start</button><button class="btn down" id="task"><svg><use href="#folder"/></svg>3D Art</button><time></time></footer>
+<script>
+const projects=[
+ ['Knot','A chrome trefoil knot suspended over a pink floor','A single tube loops over and under itself three times. Pink reflections trace its curves, while dark bands separate the crossings.'],
+ ['Stack','Nine rounded orange slabs twisting against blue','Each layer turns a little farther than the one below it. The rounded edges catch a strip of light that travels up the stack.'],
+ ['Coil','A polished lime green spring curved into a ring','A spring follows a circular path until its ends meet. The close spacing turns a single highlight into a rhythm of light and shadow.']
+];
+const $=s=>document.querySelector(s), win=$('main'), items=$('#items'), menu=$('#menu');
+const file=i=>projects[i][0]+'.jpg';
+let current=-1;
+projects.forEach(([name,alt],i)=>{
+ const link=document.createElement('a');
+ link.className='file';
+ link.href='#'+name;
+ link.innerHTML='<img src="'+file(i)+'" alt="'+alt+'"><span>'+file(i)+'</span>';
+ items.append(link);
+});
+function minimize(value){
+ win.hidden=value;
+ $('#task').classList.toggle('down',!value);
+}
+function display(){
+ const last=current;
+ current=projects.findIndex(p=>'#'+p[0]===location.hash);
+ const viewing=current!==-1;
+ minimize(false);
+ $('#gallery').hidden=viewing;
+ $('#detail').hidden=!viewing;
+ $('#caption').textContent=viewing?file(current)+' - Image Viewer':'3D Art';
+ document.title=$('#caption').textContent+' - Rijt';
+ $('#path span').textContent='C:\\Rijt\\3D Art'+(viewing?'\\'+file(current):'');
+ $('#count').textContent=viewing?(current+1)+' of '+projects.length+'   |   1080 × 810':projects.length+' objects';
+ if(viewing){
+   const [name,alt,note]=projects[current];
+   $('#photo').src=file(current);
+   $('#photo').alt=alt;
+   $('#notes small').textContent='3D STUDY / 0'+(current+1);
+   $('#notes h1').textContent=name;
+   $('#notes p').textContent=note;
+ }else if(last!==-1)items.children[last].focus({preventScroll:true});
+ win.scrollTop=0;
+ window.scrollTo(0,0);
+}
+function home(){if(location.hash)location.hash='';else display()}
+function step(n){location.hash=projects[(current+n+projects.length)%projects.length][0]}
+function view(list){
+ items.classList.toggle('list',list);
+ $('#thumbs').classList.toggle('down',!list);
+ $('#list').classList.toggle('down',list);
+ home();
+}
+$('#list').onclick=()=>view(true);
+$('#thumbs').onclick=()=>view(false);
+$('#prev').onclick=()=>step(-1);
+$('#next').onclick=()=>step(1);
+for(const id of ['home','open','folderIcon','back'])$('#'+id).onclick=home;
+$('#min').onclick=()=>minimize(true);
+$('#task').onclick=()=>minimize(!win.hidden);
+$('#max').onclick=e=>e.currentTarget.setAttribute('aria-label',win.classList.toggle('full')?'Restore':'Maximize');
+function start(open){
+ menu.hidden=!open;
+ $('#start').setAttribute('aria-expanded',open);
+ $('#start').classList.toggle('down',open);
+}
+document.addEventListener('click',e=>start(!!e.target.closest('#start')&&menu.hidden));
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='Escape'){
+  if(!menu.hidden)start(false);
+  else if(win.hidden)minimize(false);
+  else if(current!==-1)home();
+  else location.assign('./');
+ }else if(!win.hidden&&current!==-1&&['ArrowLeft','ArrowRight'].includes(e.key))step(e.key==='ArrowRight'?1:-1);
+});
+function clock(){$('time').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
+clock();setInterval(clock,10000);
+window.addEventListener('hashchange',display);
+$('#thumbs').classList.add('down');
+display();
+</script>
+</body>
+</html>
